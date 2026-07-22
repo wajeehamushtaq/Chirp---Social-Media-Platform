@@ -1,5 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "../db";
+import {AppError,ErrorCode}
+from "../errors/app-error";
 
 const { users, follows, posts } = schema;
 
@@ -26,9 +28,12 @@ export async function getUser(username: string, requesterId?: string) {
 		.where(eq(users.username, username))
 		.get();
 
-	if (!user) {
-		throw new Error("User not found");
-	}
+		if(!user){
+			throw new AppError(
+			  ErrorCode.NOT_FOUND,
+			  "User not found"
+			);
+		   }
 
 	// Get follower count
 	const followerResult = await db

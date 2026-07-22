@@ -3,6 +3,8 @@ import { db, schema } from "../db";
 import { processMentions } from "./mentions.service";
 import { generateId } from "./utils";
 import { getPostStats } from "./post-stats.service";
+import {AppError,ErrorCode}
+from "../errors/app-error";
 
 const { posts, users, likes, comments } = schema;
 
@@ -200,9 +202,12 @@ export async function getPosts(options: GetPostsOptions = {}) {
 export async function getUserPosts(username: string, userId?: string) {
 	const user = await db.select().from(users).where(eq(users.username, username)).get();
 
-	if (!user) {
-		throw new Error("User not found");
-	}
+	if(!user){
+		throw new AppError(
+		  ErrorCode.NOT_FOUND,
+		  "User not found"
+		);
+	   }
 
 	const result = await db
 		.select({

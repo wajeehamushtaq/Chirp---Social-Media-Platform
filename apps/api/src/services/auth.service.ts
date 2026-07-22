@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "../db";
 import { type AuthContext, createSessionToken } from "../middleware/auth";
 import { generateId, hashPassword, verifyPassword } from "./utils";
+import {AppError,ErrorCode}
+from "../errors/app-error";
 
 const { users } = schema;
 
@@ -120,9 +122,12 @@ export async function getCurrentUser(userId: string) {
 		.where(eq(users.id, userId))
 		.get();
 
-	if (!user) {
-		throw new Error("User not found");
-	}
+		if(!user){
+			throw new AppError(
+			  ErrorCode.NOT_FOUND,
+			  "User not found"
+			);
+		   }
 
 	return user;
 }

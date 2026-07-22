@@ -2,6 +2,14 @@ import type { IAuthService } from "@chirp/proto";
 import { validateSessionToken } from "../../middleware/auth";
 import { getCurrentUser, loginUser, registerUser } from "../../services/auth.service";
 import { toProtoTimestamp } from "../../services/utils";
+import {
+	createTraceId
+   } from "../../middleware/tracing";
+   
+   import {
+	logger
+   } from "../../logger";
+   
 
 export const authHandler: IAuthService = {
 	async register(request) {
@@ -29,10 +37,24 @@ export const authHandler: IAuthService = {
 	},
 
 	async login(request) {
+		const traceId=createTraceId();
+
+
+		logger().info({
+			traceId,
+			handler:"login",
+			email:request.email
+		});
 		try {
 			const result = await loginUser({
 				email: request.email,
 				password: request.password,
+			});
+
+			logger().info({
+				traceId,
+				handler:"login",
+				success:true
 			});
 
 			return {
@@ -41,6 +63,13 @@ export const authHandler: IAuthService = {
 				sessionToken: result.sessionToken,
 			};
 		} catch (error) {
+			logger().error({
+				traceId,
+				handler:"login",
+				error:error instanceof Error
+				  ? error.message
+				  : "unknown"
+			});
 			return {
 				success: false,
 				userId: "",
