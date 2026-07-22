@@ -1,6 +1,9 @@
 import { node } from "@elysiajs/node";
 import { Elysia } from "elysia";
 import { startGrpcServer } from "./grpc/server";
+import "dotenv/config";
+
+import { startServer } from "./grpc/server";
 
 const GRPC_PORT = Number(process.env.GRPC_PORT) || 50051;
 const HTTP_PORT = Number(process.env.HTTP_PORT) || 3001;

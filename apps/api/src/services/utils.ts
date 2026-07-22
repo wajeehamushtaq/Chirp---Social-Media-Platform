@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import bcrypt from "bcrypt";
 
 /**
  * Generate a simple ID
@@ -11,6 +12,10 @@ export function generateId(): string {
  * Hash password using SHA-256 (in production, use bcrypt)
  */
 export async function hashPassword(password: string): Promise<string> {
+	return bcrypt.hash(password, 12);
+}
+
+export async function legacyHashPassword(password: string): Promise<string> {
 	const hash = createHash("sha256");
 	hash.update(password + "salt");
 	return hash.digest("hex");
@@ -19,9 +24,32 @@ export async function hashPassword(password: string): Promise<string> {
 /**
  * Verify password against hash
  */
-export async function verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
-	const hash = await hashPassword(password);
-	return hash === hashedPassword;
+export async function verifyPassword(
+	password: string,
+	hashedPassword: string,
+): Promise<{
+	valid: boolean;
+	needsUpgrade: boolean;
+}> {
+
+	// New bcrypt passwords
+	if (hashedPassword.startsWith("$2")) {
+		const valid = await bcrypt.compare(password, hashedPassword);
+
+		return {
+			valid,
+			needsUpgrade:false,
+		};
+	}
+
+
+	// Old SHA256 passwords
+	const oldHash = await legacyHashPassword(password);
+
+	return {
+		valid: oldHash === hashedPassword,
+		needsUpgrade:true,
+	};
 }
 
 /**

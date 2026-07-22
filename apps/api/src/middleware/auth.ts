@@ -1,7 +1,13 @@
 import type { GrpcSessionPayload } from "@chirp/shared-types";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.GRPC_JWT_SECRET || "chirp-grpc-jwt-secret-key-at-least-32-chars";
+const JWT_SECRET = process.env.GRPC_JWT_SECRET;
+
+if (!JWT_SECRET) {
+	throw new Error(
+		"GRPC_JWT_SECRET environment variable is required"
+	);
+}
 
 export interface AuthContext {
 	userId: string;

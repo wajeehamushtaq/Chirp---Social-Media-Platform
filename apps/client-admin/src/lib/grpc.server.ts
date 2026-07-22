@@ -3,7 +3,13 @@ import jwt from "jsonwebtoken";
 import { type AdminSessionData, getAdminSessionData } from "./session.server";
 
 // JWT secret must match the API server
-const JWT_SECRET = process.env.GRPC_JWT_SECRET || "chirp-grpc-jwt-secret-key-at-least-32-chars";
+const JWT_SECRET = process.env.GRPC_JWT_SECRET;
+
+if (!JWT_SECRET) {
+	throw new Error(
+		"GRPC_JWT_SECRET environment variable is required"
+	);
+}
 
 // gRPC API host
 const GRPC_HOST = process.env.GRPC_API_HOST || "localhost:50051";

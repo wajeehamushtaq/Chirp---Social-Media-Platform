@@ -74,9 +74,24 @@ export async function loginUser(input: LoginInput) {
 	}
 
 	// Verify password
-	const valid = await verifyPassword(input.password, user.passwordHash);
-	if (!valid) {
+	const result = await verifyPassword(
+		input.password,
+		user.passwordHash,
+	);
+	
+	if (!result.valid) {
 		throw new Error("Invalid email or password");
+	}
+
+	if (result.needsUpgrade) {
+		const newHash = await hashPassword(input.password);
+	
+		await db
+			.update(users)
+			.set({
+				passwordHash:newHash,
+			})
+			.where(eq(users.id,user.id));
 	}
 
 	// Create session token

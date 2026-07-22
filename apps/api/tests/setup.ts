@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { beforeEach, vi } from "vitest";
 
 // Mock the database module before any imports
